@@ -1,0 +1,40 @@
+services:
+
+  backend:
+    build:
+      context: ./agro_fix
+      dockerfile: Dockerfile
+    container_name: agrofix-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      # Base de données SQLite persistante
+      - ./volumes/database:/app/data
+      # Logs du backend
+      - ./volumes/logs/backend:/app/logs
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - LOGGING_FILE_NAME=/app/logs/agrofix-backend.log
+    restart: unless-stopped
+    networks:
+      - agrofix-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: agrofix-frontend
+    ports:
+      - "80:80"
+    volumes:
+      # Logs Nginx
+      - ./volumes/logs/frontend:/var/log/nginx
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - agrofix-network
+
+networks:
+  agrofix-network:
+    driver: bridge
